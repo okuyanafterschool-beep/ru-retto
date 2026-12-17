@@ -254,6 +254,8 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
 .arow button:disabled{color:#6B7280;border-color:#C9CDD4;cursor:default}
 #areaNote:empty{display:none}
 #areaNote button{border:0;background:none;padding:4px 2px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.switch[hidden]{display:none}
+#nearCafe{margin-top:12px}
 .nearbox{display:grid;gap:10px}
 .nearbox a,.flick a{color:inherit}
 .alert{background:var(--cream);border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.65;color:#6B3A0A}
@@ -283,6 +285,29 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
 .chips .x{margin:0}
 .rline:has(+ [hidden] + [hidden]){margin-bottom:16px}
 .rname.long{font-size:clamp(25px,7.4vw,34px)}
+.sizes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.sizes button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 13.5px/1 var(--num);white-space:nowrap}
+.sizes button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.sizes button:disabled{color:#6B7280}
+/* 13件以上は看板を盤面の上に出し、針が指す候補を大きく見せる */
+.many .sign{order:-1;margin-top:6px;width:min(100%,500px);font-size:clamp(26px,7.4vw,38px);min-height:84px}
+.many .shead,.many .hint{order:-2}
+.stage.many .wheel{margin-top:36px}
+.sign{overflow-wrap:anywhere}
+.sign.lengthy{font-size:clamp(18px,5vw,25px)}
+.spin{background:var(--navy)}
+.spin span{color:#F7C566}
+@media(hover:hover){.spin:hover:not(:disabled){background:#1F2A44}}
+.spin.stop,.spin.stop:hover{background:#E3200F;border-color:#FFF3DC;animation:glow .9s ease-in-out infinite alternate}
+.spin.stop span{color:#fff}
+.spin.stop::after{display:none}
+@keyframes glow{from{box-shadow:0 0 0 4px #fff,0 0 8px 6px rgba(255,70,40,.35);background:#C8180A}to{box-shadow:0 0 0 4px #fff,0 0 26px 15px rgba(255,80,40,.85);background:#FF3420}}
+.how{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:12px;padding:3px;border-radius:99px;background:#2B364F}
+.how button{min-height:40px;padding:0 16px;border:0;border-radius:99px;background:none;color:#D1D5DB;font-size:13px;font-weight:700;white-space:nowrap}
+.how button[aria-pressed=true]{background:#FFF3DC;color:var(--navy)}
+.live .how{opacity:.4}
+.cands.fold li:nth-child(n+13){display:none}
+#more{width:100%;text-align:center}
 .rline{color:var(--red);font-weight:700;font-size:17px;line-height:1.5;margin-top:6px;text-wrap:balance}
 .snote{text-wrap:balance;font-size:12.5px;line-height:1.5;color:var(--sub);margin:-2px 0 2px}
 .snote:empty{display:none}
@@ -359,6 +384,8 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
       <button type="button" role="tab" id="tabShop" aria-controls="panelShop"><i aria-hidden="true">🍻</i><span class="ib">候補店を</span><span class="ib">手入力</span></button>
     </div>
     <div class="panel" id="panelNear" role="tabpanel" aria-labelledby="tabNear" hidden>
+      <div class="grp"><h2 id="h-nscene">時間帯・シーン</h2><div class="scenes" id="nearScenes" role="group" aria-labelledby="h-nscene"></div>
+        <button class="switch" id="nearCafe" type="button" role="switch" hidden><span><b>カフェ・喫茶店も含める</b><small>軽めのランチにしたいときに</small></span><i aria-hidden="true"></i></button></div>
       <div class="nearbox">
         <h2 id="nearTitle"></h2>
         <p class="note" id="nearText"></p>
@@ -366,10 +393,11 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
         <button class="act add" id="nearGo" type="button"></button>
         <button class="act" id="nearCopy" type="button" hidden>見つかった店を手入力に移して、店を足す</button>
         <button class="act" id="nearManual" type="button" hidden>候補店を手入力する</button>
-        <p class="note">半径800m以内の飲食店を地図データから探します。実際の営業状況は、決定後にGoogleマップで確かめてください。</p>
+        <p class="note">半径800m（少ないときは1.5km）以内を探し、お店の種類と店名でシーンに合う店を選びます。営業時間は、決定後にGoogleマップで確かめてください。</p>
         <p class="note">検索する駅名や現在地は、OpenStreetMap系の地図サービスに送られます。<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
       </div>
     </div>
+    <div class="grp" id="sizeBox"><h2 id="h-size">表示する候補数 <span class="note" id="sizeNote"></span></h2><div class="sizes" id="sizes" role="group" aria-labelledby="h-size"></div></div>
     <div class="panel" id="panelAuto" role="tabpanel" aria-labelledby="tabAuto">
     <div class="grp"><h2 id="h-scene">時間帯・シーン</h2><div class="scenes" id="scenes" role="group" aria-labelledby="h-scene"></div></div>
     <div class="grp"><h2 id="h-mood">今の気分 <span class="note">複数選択OK・未選択はおまかせ</span></h2><div class="moods" id="moods" role="group" aria-labelledby="h-mood"></div></div>
@@ -407,10 +435,12 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
       </svg>
       <svg class="disc" id="disc" viewBox="-205 -205 410 410" aria-hidden="true"><g id="rotor"></g></svg>
       <button class="spin" id="spin" type="button"><strong>SPIN!</strong><span>回す</span></button>
+      <button class="spin stop" id="stop" type="button" hidden><strong>STOP!</strong><span>止める</span></button>
       <div class="spinner" id="spinner" hidden></div>
       <p class="empty" id="empty" hidden>候補がなくなりました。除外を元に戻すか、予算を上げてください。</p>
     </div>
     <div class="sign" id="sign" aria-hidden="true">さあ、何が出る？</div>
+    <div class="how" id="how" role="group" aria-label="止め方"><button type="button" data-manual="1">自分で止める</button><button type="button" data-manual="0">自動で3秒</button></div>
     <p class="flick">盤面を指やマウスで弾いても回せます<span id="osm" hidden>地図データ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span></p>
   </section>
 
@@ -418,6 +448,7 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
     <section class="card">
       <div class="lhead"><h2>盤面の候補</h2><button class="text-btn" id="restore" type="button" hidden></button></div>
       <ul class="cands" id="cands"></ul>
+      <button class="text-btn" id="more" type="button" hidden></button>
       <p class="fine" id="candnote">×を押したメニューは、今日のあいだ候補から外れます。金額は1人分のおおよその目安で、自炊は材料費です。</p>
     </section>
     <div class="col">
@@ -443,7 +474,7 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
     </div>
   </div>
 </main>
-<div class="dock" id="dock"><button type="button" id="dockspin">この<b id="dockn"></b><span id="docku"></span>で回す</button></div>
+<div class="dock" id="dock"><button type="button" id="dockspin"><span id="dockgo">この<b id="dockn"></b><span id="docku"></span>で回す</span><span id="dockstop" hidden>STOP! 止める</span></button></div>
 
 <dialog id="dlg" aria-labelledby="rname">
   <div class="result">
@@ -471,7 +502,8 @@ dialog[open] .result{animation:pop .5s cubic-bezier(.2,1.5,.35,1)}
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const KEY = 'gohan-roulette-v1', MIN = 6, MAX = 8, SPIN_MS = 3000;
+const KEY = 'gohan-roulette-v1', MIN = 6, SPIN_MS = 3000;
+const SIZES = [6, 8, 12, 20, 30, 50, 0], LABEL_MAX = 12;                    // 0＝最大。LABEL_MAX 件までは盤面に名前を書く
 
 const SCENES = [
   {id:'L', label:'☀️ ランチ',  sub:'手軽',       word:'ランチ'},
@@ -531,11 +563,19 @@ const COLORS = [['#C8371F','#FFF'],['#FFF1D6','#111827'],['#24407A','#FFF'],['#F
 
 /* ---------- 保存 ---------- */
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()].join('-'); };
-const state = { scene:(h => h >= 4 && h < 15 ? 'L' : 'D')(new Date().getHours()), moods:[], budget:1200, sound:true, exDate:today(), ex:[], hist:[], avoid:true, mine:[], mode:'auto', shops:[], shopEx:[], area:'', places:{}, nearEx:[] };
+const state = { scene:(h => h >= 4 && h < 15 ? 'L' : 'D')(new Date().getHours()), moods:[], budget:1200, sound:true, exDate:today(), ex:[], hist:[], avoid:true, mine:[], mode:'auto', shops:[], shopEx:[], area:'', places:{}, nearEx:[], nearScene:'', nearCafe:false, size:8, manual:true };
+const limit = () => state.size || (state.mode === 'near' ? MAPS.max : 100);
+state.nearScene = state.scene;
 const SHOP_MAX = 10, NAME_MAX = 20, TRY = ['居酒屋A', '焼き鳥B', 'イタリアンC', '焼肉D'];
 const SHOP = {id:'S', label:'🍻 店決め', word:'店'};
-const NEAR = {id:'R', label:'🏪 周辺の店', word:'店'};
-const isShop = () => state.mode === 'shops', isNear = () => state.mode === 'near', sceneId = () => isShop() ? 'S' : isNear() ? 'R' : state.scene;
+/* 周辺店舗モードのシーン。head は決定カードの見出し */
+const NEAR_SCENES = [
+  {id:'L', label:'☀️ ランチ', sub:'食事・軽食', word:'ランチ', head:'今日のランチ'}, {id:'D', label:'🌙 夕飯', sub:'しっかりごはん', word:'夕飯', head:'今日の夕飯'},
+  {id:'N', label:'🍺 飲み会', sub:'居酒屋・焼き鳥・焼肉', word:'飲み会', head:'今夜の飲み会'}, {id:'K', label:'☕ カフェ', sub:'おやつ・パン', word:'カフェ', head:'今日のカフェ'}
+];
+const nearScene = () => NEAR_SCENES.find(x => x.id === state.nearScene) || NEAR_SCENES[0];
+const NEAR = id => ({id, label:'🏪 周辺の' + ((NEAR_SCENES.find(x => 'R' + x.id === id) || {}).word || '店'), word:'店'});
+const isShop = () => state.mode === 'shops', isNear = () => state.mode === 'near', sceneId = () => isShop() ? 'S' : isNear() ? 'R' + state.nearScene : state.scene;
 const unit = () => isShop() ? '件' : isNear() ? '店' : '品', outs = () => isShop() ? state.shopEx : isNear() ? state.nearEx : state.ex;
 const dayKey = t => { const d = new Date(t); return [d.getFullYear(), d.getMonth()+1, d.getDate()].join('-'); };
 const slot = h => dayKey(h.t) + h.scene;
@@ -555,8 +595,12 @@ try {
   if (s.exDate === today() && Array.isArray(s.ex)) state.ex = s.ex;
   if (Array.isArray(s.hist)) state.hist = s.hist.filter(h => h && h.name && h.t).filter((h, i, a) => a.findIndex(o => slot(o) === slot(h)) === i).slice(0, 30);
   if (s.mode === 'shops' || s.mode === 'near') state.mode = s.mode;
+  if (['L', 'D', 'N', 'K'].includes(s.nearScene)) state.nearScene = s.nearScene; else if (['L', 'D', 'N'].includes(state.scene)) state.nearScene = state.scene;
+  state.nearCafe = s.nearCafe === true;
+  if (SIZES.includes(s.size)) state.size = s.size;
+  if (typeof s.manual === 'boolean') state.manual = s.manual;
   if (typeof s.area === 'string') state.area = s.area.slice(0, 40);
-  if (s.places && typeof s.places === 'object') for (const [k, v] of Object.entries(s.places)) if (v && isFinite(v.lat) && isFinite(v.lon) && Array.isArray(v.list) && Date.now() - v.t < 7 * 864e5) state.places[k] = v;
+  if (s.places && typeof s.places === 'object') for (const [k, v] of Object.entries(s.places)) if (v && v.v === 2 && isFinite(v.lat) && isFinite(v.lon) && Array.isArray(v.list) && Date.now() - v.t < 7 * 864e5) state.places[k] = v;
   if (s.exDate === today() && Array.isArray(s.nearEx)) state.nearEx = s.nearEx.filter(x => typeof x === 'string');
   if (Array.isArray(s.shops)) state.shops = [...new Set(s.shops.filter(x => typeof x === 'string' && x.trim() && [...x].length <= NAME_MAX))].slice(0, SHOP_MAX);
   if (s.exDate === today() && Array.isArray(s.shopEx)) state.shopEx = s.shopEx.filter(x => state.shops.includes(x));
@@ -574,9 +618,10 @@ const MAPS = {
   enabled: true,
   geocode: 'https://nominatim.openstreetmap.org/search',
   overpass: ['https://overpass.private.coffee/api/interpreter', 'https://ovp.dresel.systems/api-as/interpreter'],
-  radius: 800, max: 8
+  radius: 800, wide: 1500, few: 2, max: 50                                 // シーンに合う店が few 以下なら wide まで広げる
 };
-const KINDS = {restaurant:'レストラン', cafe:'カフェ', fast_food:'ファストフード', bar:'バー', pub:'居酒屋・パブ', izakaya:'居酒屋', food_court:'フードコート', biergarten:'ビアガーデン', ice_cream:'アイス'};
+const KINDS = {restaurant:'レストラン', cafe:'カフェ', fast_food:'ファストフード', bar:'バー', pub:'居酒屋・パブ', izakaya:'居酒屋', food_court:'フードコート', biergarten:'ビアガーデン', ice_cream:'アイス', bakery:'ベーカリー', sweets:'スイーツ'};
+const AMENITY = 'restaurant|cafe|fast_food|bar|pub|izakaya|food_court|biergarten|ice_cream|bakery';
 const CUISINES = [[/ramen/, 'ラーメン'], [/sushi/, '寿司'], [/yakiniku|barbecue|korean_bbq/, '焼肉'], [/yakitori/, '焼き鳥'], [/izakaya/, '居酒屋'], [/udon/, 'うどん'], [/soba/, 'そば'], [/tonkatsu/, 'とんかつ'], [/curry/, 'カレー'], [/gyudon|beef_bowl|donburi/, '牛丼・丼'],
   [/okonomiyaki|takoyaki/, 'お好み焼き・たこ焼き'], [/seafood|fish/, '海鮮'], [/unagi|eel/, 'うなぎ'], [/tempura/, '天ぷら'], [/gyoza|chinese/, '中華'], [/korean/, '韓国料理'], [/italian|pasta/, 'イタリアン'], [/pizza/, 'ピザ'], [/french/, 'フレンチ'], [/spanish/, 'スペイン料理'], [/indian|nepal/, 'インド・ネパール料理'], [/thai/, 'タイ料理'], [/vietnam/, 'ベトナム料理'], [/burger/, 'ハンバーガー'], [/steak/, 'ステーキ'], [/chicken/, '鶏料理'], [/noodle/, '麺類'], [/cake|dessert|donut|crepe|pancake/, 'スイーツ'], [/coffee/, 'コーヒー'], [/japanese/, '和食']];
 let here = null, hereList = null, near = {busy:false, msg:'', tip:''}, job = 0, abort = null, lastGeo = 0;
@@ -620,36 +665,74 @@ function meters(a, b) {
   const k = Math.PI / 180, x = (b.lon - a.lon) * k * Math.cos((a.lat + b.lat) / 2 * k), y = (b.lat - a.lat) * k;
   return Math.round(Math.hypot(x, y) * 6371000);
 }
-async function fetchShops(pos, signal) {
+async function fetchShops(pos, radius, signal) {
   const lat = pos.lat.toFixed(4), lon = pos.lon.toFixed(4);
-  const ql = `[out:json][timeout:20];nwr(around:${MAPS.radius},${lat},${lon})[amenity~"^(${Object.keys(KINDS).join('|')})$"][name];out center 1000;`;
+  /* 全シーン分をまとめて取り、シーンの絞り込みは端末側で行う（切り替えのたびに通信しない） */
+  const at = `(around:${radius},${lat},${lon})`;
+  const ql = `[out:json][timeout:20];(nwr${at}[amenity~"^(${AMENITY})$"][name];nwr${at}[shop~"^(bakery|pastry|confectionery)$"][name];);out center 1500;`;
   let last = trouble('busy');
   for (const url of MAPS.overpass) {
     if ((coolDown[url] || 0) > Date.now()) continue;
     try {
       const data = await getJSON(url, {method:'POST', body:new URLSearchParams({data:ql})}, 24000, signal);
       if (!data || !Array.isArray(data.elements) || (data.remark && !data.elements.length)) throw trouble('server');
-      return toShops(data.elements, pos);
+      return toShops(data.elements, pos, radius);
     } catch (e) { if (e.code === 'cancel') throw e; last = e; coolDown[url] = Date.now() + (e.code === 'net' ? 30000 : 60000); }
   }
   throw last;
 }
-function toShops(elements, pos) {
+function toShops(elements, pos, radius) {
   const seen = new Set(), list = [];
   for (const e of elements) {
     const t = e.tags || {}, p = e.center || e, name = String(t['name:ja'] || t.name || '').replace(/\s+/g, ' ').trim();
     if (!name || !isFinite(p.lat) || !isFinite(p.lon) || t.opening_hours === 'closed') continue;
-    const branch = String(t.branch || t['branch:ja'] || '').trim(), cuisine = CUISINES.find(([re]) => re.test(t.cuisine || ''));
-    list.push({name:[...name].length > 24 ? [...name].slice(0, 23).join('') + '…' : name, full:branch && !name.includes(branch) ? name + ' ' + branch : name, kind:cuisine ? cuisine[1] : KINDS[t.amenity] || '飲食店', type:t.amenity, d:meters(pos, p), rank:Math.random()});
+    const type = KINDS[t.amenity] ? t.amenity : t.shop === 'bakery' ? 'bakery' : 'sweets', branch = String(t.branch || t['branch:ja'] || '').trim(), cuisine = CUISINES.find(([re]) => re.test(t.cuisine || ''));
+    list.push({name:[...name].length > 24 ? [...name].slice(0, 23).join('') + '…' : name, full:branch && !name.includes(branch) ? name + ' ' + branch : name, kind:cuisine ? cuisine[1] : KINDS[type], type, c:String(t.cuisine || '').toLowerCase().slice(0, 80), d:meters(pos, p), rank:Math.random()});
   }
-  return list.filter(x => x.d <= MAPS.radius + 60).sort((a, b) => a.d - b.d).filter(x => { const k = x.name.normalize('NFKC').toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 150);
+  return list.filter(x => x.d <= radius + 60).sort((a, b) => a.d - b.d).filter(x => { const k = x.name.normalize('NFKC').toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 400);
 }
-/* 8店を選ぶ。カフェとファストフードだけで埋まらないよう、まず2店ずつまでにする */
+/* ---------- シーン判定：地図のタグ（種類・料理）と店名の両方で見る ----------
+   チェーン名やキーワードの追加はここ。店名は全角・半角と大文字・小文字をそろえてから比べる */
+const COFFEE = /カフェ|喫茶|珈琲|コーヒー|スタバ|スターバックス|コメダ|ドトール|タリーズ|サンマルク|ベローチェ|エクセルシオール|星乃|上島|cafe|café|coffee|starbucks|tully/;
+const SWEETS = /ドーナツ|ドーナッツ|ミスド|ベーカリー|ベーグル|ケーキ|スイーツ|クレープ|タピオカ|ゴンチャ|パティスリー|菓子|甘味|ジェラート|アイスクリーム|サーティワン|メロンパン|donut|doughnut|bakery|patisserie|sweets|gelato|(^|[^ァ-ヶー])パン([^ァ-ヶー]|$)/;  // 「ジャパン」「パンチョ」は対象外
+const SWEET_TAG = /^(coffee|coffee_shop|cafe|donut|cake|dessert|ice_cream|bakery|pastry|crepe|bubble_tea|tea|confectionery|pancake|waffle|juice)$/;
+const BURGERS = /マクドナルド|モスバーガー|ケンタッキー|バーガーキング|ロッテリア|ゼッテリア|フレッシュネス|サブウェイ|ファーストキッチン|ドムドム|mcdonald|kfc|subway|burger king/;
+const CHAINS = /吉野家|松屋|すき家|なか卯/;
+const MEAL = /牛丼|丼|定食|食堂|吉野家|松屋|すき家|なか卯|松のや|かつや|やよい軒|大戸屋|ラーメン|らーめん|らぁ|らあ|中華そば|麺|うどん|そば|蕎麦|カレー|ココイチ|coco|てんや|天ぷら|寿司|すし|餃子|王将|日高屋|とんかつ/;
+const MEAL_TAG = /ramen|gyudon|beef_bowl|donburi|teishoku|curry|udon|soba|noodle|sushi|tonkatsu|tempura|gyoza/;
+const DRINK = /居酒屋|酒場|酒処|酒蔵|酒房|飲み|呑|焼き?鳥|やきとり|鳥貴族|串|焼き?肉|ホルモン|もつ|炉端|炉ばた|バル(?![ァ-ヶー])|ビア|ビール|ワイン|おでん|磯丸|魚民|白木屋|笑笑|和民|塚田農場|はなの舞|庄や|鳥メロ|ミライザカ|土間土間|山ちゃん|牛角/;
+const DRINK_TAG = /izakaya|yakitori|yakiniku|barbecue|korean_bbq|kushi|hot_pot|nabe|robata|oden|tapas|beer|wine/;
+/* 合わない＝0、合う＝1、優先＝2 */
+function fits(x, scene) {
+  const n = x.full.normalize('NFKC').toLowerCase().replace(/カフェテリア|cafeteria/g, ''), tags = (x.c || '').split(/[;,]/).map(t => t.trim()).filter(Boolean);
+  const cakey = SWEETS.test(n) || /^(ice_cream|bakery|sweets)$/.test(x.type), coffee = COFFEE.test(n) || x.type === 'cafe';
+  const sweet = cakey || coffee || (tags.length > 0 && tags.every(t => SWEET_TAG.test(t))), bar = /^(pub|bar|izakaya|biergarten)$/.test(x.type);
+  if (scene === 'K') return sweet && !bar ? 1 : 0;
+  if (scene === 'L' && state.nearCafe && coffee && !cakey && !bar) return 1;
+  if (sweet) return 0;
+  if (scene === 'L') return /^(restaurant|fast_food|food_court)$/.test(x.type) ? 1 : 0;
+  if (scene === 'N') return bar ? 2 : x.type === 'restaurant' && !BURGERS.test(n) && !CHAINS.test(n) && (DRINK.test(n) || DRINK_TAG.test(x.c || '')) ? 2 : 0;
+  if (BURGERS.test(n)) return 0;
+  if (x.type === 'restaurant') return 2;
+  if (x.type === 'fast_food') return MEAL.test(n) || MEAL_TAG.test(x.c || '') ? 1 : 0;
+  return /^(pub|izakaya|food_court)$/.test(x.type) ? 1 : 0;
+}
+/* いまのシーンに合う店。800m以内が少ないときだけ、広げた範囲まで含める */
+function sceneShops(data = nearData()) {
+  if (!data) return {list:[], wide:false};
+  const all = data.list.map(x => ({x, fit:fits(x, state.nearScene)})).filter(o => o.fit), close = all.filter(o => o.x.d <= MAPS.radius + 60);
+  return (close.length > MAPS.few && !data.open) || data.r <= MAPS.radius ? {list:close, wide:false} : {list:all, wide:true};
+}
+const canWide = data => !!data && data.r < MAPS.wide && sceneShops(data).list.length < limit();
+const needWide = data => data.r < MAPS.wide && sceneShops(data).list.length <= MAPS.few;
+const needLoad = () => { const d = nearData(); return (here || areaKey()) && (!d || needWide(d)); };
+/* 選んだ候補数まで選ぶ。優先の店から入れ、ランチがファストフードやカフェばかりにならないよう全体の1/4ずつまでを先に取る */
 function pickNear() {
-  const data = nearData(); if (!data || near.busy) return [];
-  const pool = data.list.filter(x => !state.nearEx.includes(x.name)).sort((a, b) => a.rank - b.rank), got = [], n = {};
-  for (const x of pool) if (got.length < MAPS.max && (!/cafe|fast_food/.test(x.type) || (n[x.type] = (n[x.type] || 0) + 1) <= 2)) got.push(x);
-  for (const x of pool) if (got.length < MAPS.max && !got.includes(x)) got.push(x);
+  if (near.busy) return [];
+  const pool = sceneShops().list.filter(o => !state.nearEx.includes(o.x.name)).sort((a, b) => b.fit - a.fit || a.x.rank - b.x.rank).map(o => o.x), got = [], n = {};
+  const lunch = state.nearScene === 'L', max = limit(), part = Math.ceil(max / 4);
+  for (const x of pool) if (got.length < max && (!lunch || !/cafe|fast_food/.test(x.type) || (n[x.type] = (n[x.type] || 0) + 1) <= part)) got.push(x);
+  for (const x of pool) if (got.length < max && !got.includes(x)) got.push(x);
   return got.map(x => ({m:{name:x.name, raw:x.name, moods:'', shop:true, near:x}, price:null}));
 }
 const TROUBLE = {
@@ -661,19 +744,27 @@ const TROUBLE = {
   server: () => '地図サービスで問題が起きています。少し待ってから、もう一度お試しください。',
   off: () => '周辺店舗の検索は、いま停止しています。候補店の手入力をご利用ください。'
 };
-async function loadNear() {
+async function loadNear(open = false) {
   if (spinning || near.busy) return;
   if (!here && !areaKey()) { near.msg = '先に駅名を入れるか、「現在地から取得」を押してください。'; render(); return $('area').focus({preventScroll:true}); }
   const id = ++job, key = areaKey(), pos0 = here; abort = new AbortController(); const signal = abort.signal;
-  near = {busy:true, msg:'', tip:''}; render();
+  const old = nearData(), widen = !!old && (needWide(old) || (open && canWide(old)));                   // 取得済みで少ないだけなら、広げる分だけ取り直す
+  near = {busy:true, wide:widen, asked:open && !!old && !needWide(old), msg:'', tip:''}; render();
   try {
     if (!MAPS.enabled) throw trouble('off');
-    const known = !pos0 && state.places[key], pos = pos0 || (known ? {lat:known.lat, lon:known.lon, label:known.label} : await geocode(key, signal));
-    const list = await fetchShops(pos, signal);
-    if (id !== job) return;
-    const data = {lat:pos.lat, lon:pos.lon, label:pos.label || '', list, t:Date.now()};
-    if (pos0) hereList = data;                                              // 現在地は端末にも保存しない
-    else { state.places[key] = data; Object.entries(state.places).sort((a, b) => b[1].t - a[1].t).slice(5).forEach(([k]) => delete state.places[k]); }
+    const pos = pos0 || (old ? {lat:old.lat, lon:old.lon, label:old.label} : await geocode(key, signal));
+    const keep = (list, radius) => {
+      const data = {v:2, r:radius, lat:pos.lat, lon:pos.lon, label:pos.label || '', list, open:open && widen, t:Date.now()};
+      if (pos0) hereList = data;                                            // 現在地は端末にも保存しない
+      else { state.places[key] = data; Object.entries(state.places).sort((a, b) => b[1].t - a[1].t).slice(5).forEach(([k]) => delete state.places[k]); }
+      return data;
+    };
+    let data = old;
+    if (!widen) { const list = await fetchShops(pos, MAPS.radius, signal); if (id !== job) return; data = keep(list, MAPS.radius); }
+    if (widen || needWide(data)) {
+      near.wide = true; render();
+      const list = await fetchShops(pos, MAPS.wide, signal); if (id !== job) return; keep(list, MAPS.wide);
+    }
     near = {busy:false, msg:'', tip:''};
   } catch (e) {
     if (id !== job || e.code === 'cancel') return;
@@ -683,15 +774,18 @@ async function loadNear() {
 }
 function dropNear() { job++; if (abort) abort.abort(); near = {busy:false, msg:'', tip:''}; }
 function renderNear() {
-  const data = nearData(), n = data ? data.list.length : 0, name = areaName(), on = isNear();
+  const data = nearData(), got = sceneShops(data), n = got.list.length, name = areaName(), on = isNear(), sc = nearScene();
+  document.querySelectorAll('#nearScenes .scene').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === sc.id));
+  $('nearCafe').hidden = sc.id !== 'L'; $('nearCafe').setAttribute('aria-checked', state.nearCafe);
+  const widening = `周辺の『${sc.word}』向け店舗が少なかったため、少し広げて探しています（半径1.5km）。`;
   document.body.classList.toggle('searching', on && near.busy);
   $('spinner').hidden = !(on && near.busy); $('osm').hidden = !(on && n);
   $('nearGo').disabled = near.busy; $('panelNear').setAttribute('aria-busy', near.busy);
   $('nearTitle').textContent = !name ? '近くの実在のお店で回す' : here ? '現在地の周辺' : `「${name}」の周辺`;
-  $('nearText').textContent = near.busy ? '半径800m以内の飲食店を探しています。混雑時は20秒ほどかかります。' : data ? `${data.label ? `${data.label}の周辺で、` : ''}${n}店見つかりました。${n > MAPS.max ? `この中から${MAPS.max}店を盤面に入れています。` : ''}` : name ? 'ボタンを押すと、周辺の店を盤面に入れます。' : '上の欄に駅名を入れるか、「現在地から取得」を押してください。';
-  $('nearGo').textContent = near.busy ? '周辺の店を探しています…' : data ? 'もう一度探す' : '周辺の店を取得する';
+  $('nearText').textContent = near.busy ? (near.wide ? '混雑時は20秒ほどかかります。' : '半径800m以内の飲食店を探しています。混雑時は20秒ほどかかります。') : data ? `${data.label ? `${data.label}の周辺で、` : ''}『${sc.word}』向けは${n}店見つかりました。${got.wide ? (data.open ? '1.5kmまで広げています。' : '800m以内に少なかったため、1.5kmまで広げています。') : ''}${n > limit() ? `この中から${limit()}店を盤面に入れています。` : ''}` : name ? 'ボタンを押すと、周辺の店を盤面に入れます。' : '上の欄に駅名を入れるか、「現在地から取得」を押してください。';
+  $('nearGo').textContent = near.busy ? '周辺の店を探しています…' : data ? (canWide(data) ? '1.5kmまで広げて探す' : 'もう一度探す') : '周辺の店を取得する';
   const few = data && !near.busy && n < 6;
-  $('nearMsg').textContent = near.msg || (!few ? '' : !n ? '半径800m以内に、地図データに登録された飲食店がありませんでした。別の駅名で探すか、候補店を手入力してください。' : `このあたりは地図データの登録が少なく、${n}店だけ見つかりました。${n === 1 ? '2店以上で回せます。' : 'このままでも回せます。'}知っている店を足すなら、手入力に移せます。`);
+  $('nearMsg').textContent = near.busy ? (near.wide && !near.asked ? widening : '') : near.msg || (!data || n > MAPS.few ? '' : !n ? `『${sc.word}』向けの店が、地図データに見つかりませんでした。シーンや駅名を変えるか、候補店を手入力してください。` : `このあたりは地図データの登録が少なく、『${sc.word}』向けは${n}店だけでした。${n === 1 ? '2店以上で回せます。' : 'このままでも回せます。'}知っている店を足すなら、手入力に移せます。`);
   $('nearMsg').hidden = !$('nearMsg').textContent;
   $('nearCopy').hidden = !(few && n); $('nearManual').hidden = !((few && !n) || near.tip === 'fail');
   $('locate').disabled = locating || near.busy; $('locate').textContent = locating ? '取得中…' : '現在地から取得';
@@ -705,7 +799,7 @@ function areaSay(t, undo) {
 function commitArea() {
   const v = $('area').value.trim(); if (spinning || (v === state.area && !(here && v))) return;
   dropNear(); here = hereList = null; state.area = v; state.nearEx = []; areaSay(''); update();
-  if (isNear() && v && !nearData()) loadNear();
+  if (isNear() && needLoad()) loadNear();
 }
 function locate() {
   if (spinning || locating) return;
@@ -724,7 +818,7 @@ function locate() {
 
 /* ---------- 抽出：予算は必ず守り、足りないときだけ気分→シーンの順に広げる ---------- */
 const yen = n => Number(n).toLocaleString('ja-JP');
-const sceneOf = id => id === 'S' ? SHOP : id === 'R' ? NEAR : SCENES.find(s => s.id === id) || SCENES[0];
+const sceneOf = id => id === 'S' ? SHOP : String(id)[0] === 'R' ? NEAR(id) : SCENES.find(s => s.id === id) || SCENES[0];
 let cands = [], widened = 0;
 /* 直近3日に決めたもの。いま選び直している枠（今日の同じシーン）は含めない */
 function recent() {
@@ -741,7 +835,7 @@ function pick() {
   const byRank = ALL().filter(m => !skip.includes(m.name)).sort((a, b) => a.rank - b.rank);
   const inScene = byRank.filter(m => m.price[state.scene] && m.price[state.scene] <= state.budget);
   const list = inScene.filter(m => !state.moods.length || state.moods.some(x => m.moods.includes(x)))
-    .slice(0, MAX).map(m => ({m, price:m.price[state.scene]}));
+    .slice(0, limit()).map(m => ({m, price:m.price[state.scene]}));
   const strict = list.length;
   const add = (m, price) => { if (list.length < MIN && !list.some(c => c.m === m)) list.push({m, price}); };
   inScene.forEach(m => add(m, m.price[state.scene]));
@@ -756,12 +850,15 @@ function pick() {
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2); };
 const canSpin = () => cands.length >= (isShop() || isNear() ? 2 : 1);
-let rot = 0, spinning = false, rerolled = false, current = null;
-const sign = (t, got) => { $('sign').textContent = t; $('sign').classList.toggle('got', !!got); };
-let shown = -1;
+let unfolded = false, rot = 0, spinning = false, rerolled = false, current = null;
+const sign = (t, got) => { $('sign').textContent = t; $('sign').classList.toggle('lengthy', [...t].length > 14); $('sign').classList.toggle('got', !!got); };
+let shown = -1, shownAt = 0;
 const setRot = d => { $('disc').style.transform = `rotate(${d}deg)`; $('disc').dataset.rot = d;
   const n = cands.length, i = n ? Math.floor(((-d % 360 + 360) % 360) / (360 / n)) % n : -1;
-  if (i >= 0 && i !== shown) sign(cands[i].m.name); shown = i; };
+  if (i === shown) return;
+  /* 高速回転中は文字がちらつきすぎないよう、約0.07秒ごとに切り替える */
+  const t = performance.now(); if (spinning && t - shownAt < 66) return;
+  shown = i; shownAt = t; if (i >= 0) sign(cands[i].m.name); };
 
 /* 6文字以上は、読みやすい区切りで2行にする */
 function wheelText(raw) {
@@ -796,34 +893,41 @@ function layout(m, n) {
   if (!m.shop) return fitRows(wheelText(m.raw), n, 149, 25);
   return [1, 2, 3].map(k => fitRows(splitName(m.name, k), n, 172, 29)).reduce((a, b) => a.fs < (b.rows.length > 2 ? 14 : 19) && b.fs > a.fs * 1.12 ? b : a);
 }
+/* となり同士（最後と最初も）が同じ色にならないように配色する */
+function colorAt(i, n) { let p = COLORS.length; while (n > p && n % p === 1) p--; return COLORS[i % p]; }
 function drawWheel() {
   const n = cands.length, a = 360 / n, R = 188;
   $('wheel').classList.remove('done');
   $('rotor').innerHTML = cands.map((c, i) => {
-    const [bg, fg] = COLORS[i], s = i * a, e = s + a;
+    const [bg, fg] = colorAt(i, n), s = i * a, e = s + a;
     const shape = n === 1 ? `<circle r="${R}" fill="${bg}"/>`
-      : `<path d="M0 0L${polar(R, s)}A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${polar(R, e)}Z" fill="${bg}" stroke="#FAF9F6" stroke-width="1.5"/>`;
+      : `<path d="M0 0L${polar(R, s)}A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${polar(R, e)}Z" fill="${bg}" stroke="#FAF9F6" stroke-width="${n > 24 ? .7 : n > LABEL_MAX ? 1 : 1.5}"/>`;
+    if (n > LABEL_MAX) {                                                     // 多いときは文字を省き、入る間は絵だけ置く
+      const art = (c.m.near ? shopArt(c.m.name + ' ' + c.m.near.kind) : artFor(c.m.name)).replace(/<g class="vapor">.*?<\/g>/, '');
+      return `<g class="seg">${shape}${n > 30 ? '' : `<g transform="rotate(${s + a / 2})"><circle cy="-166" r="15" fill="#111827" stroke="#FFF3DC" stroke-width="1.5"/><svg x="-12" y="-176" width="24" height="19" viewBox="0 8 140 96">${art}</svg></g>`}</g>`;
+    }
     /* 中心から外へ読む横書き。文字サイズは layout() がマスごとに決める */
     const {rows, fs, mid} = layout(c.m, n);
     const text = `<g transform="rotate(-90)">` + rows.map((t, k) => `<text x="${mid}" y="${(k - (rows.length - 1) / 2) * fs * 1.1 + fs * .36}" font-size="${fs}" fill="${fg}">${esc(t)}</text>`).join('') + '</g>'
       + (c.m.shop ? '' : `<circle cy="-168" r="17" fill="#111827" stroke="#FFF3DC" stroke-width="1.5"/><svg x="-13.5" y="-179" width="27" height="21" viewBox="0 8 140 96">${artFor(c.m.name).replace(/<g class="vapor">.*?<\/g>/, '')}</svg>`);
     return `<g class="seg">${shape}<g transform="rotate(${s + a / 2})">${text}</g></g>`;
-  }).join('');
-  rot = n ? -a / 2 : 0; setRot(rot); sign(isNear() ? (near.busy ? '周辺の店を探しています…' : canSpin() ? 'さあ、今日はどの店？' : '駅名か現在地から探そう') : !isShop() ? 'さあ、何が出る？' : canSpin() ? 'さあ、今夜はどの店？' : '候補を2つ以上入れてね');
+  }).join('') + (n > LABEL_MAX ? '<circle r="138" fill="none" stroke="#FFF3DC" stroke-width="2.5"/><circle r="92" fill="#111827" fill-opacity=".2" stroke="#F59E0B" stroke-width="2.5"/>' : '');
+  $('stage').classList.toggle('many', n > LABEL_MAX);
+  rot = n ? -a / 2 : 0; setRot(rot); sign(isNear() ? (near.busy ? (near.wide ? '少し広げて探しています…' : '周辺の店を探しています…') : canSpin() ? 'さあ、どの店にする？' : '駅名か現在地から探そう') : !isShop() ? 'さあ、何が出る？' : canSpin() ? 'さあ、今夜はどの店？' : '候補を2つ以上入れてね');
 }
 
 const cross = '<svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>';
 function render() {
   pick();
-  document.querySelectorAll('.scene').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === state.scene));
+  document.querySelectorAll('#scenes .scene').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === state.scene));
   document.querySelectorAll('.mood').forEach(b => b.setAttribute('aria-pressed', state.moods.includes(b.dataset.id)));
   const r = $('budget');
   r.value = state.budget; r.style.setProperty('--p', (state.budget - 500) / 45 + '%');
   r.setAttribute('aria-valuetext', yen(state.budget) + '円まで');
   $('bval').innerHTML = `${yen(state.budget)}<small>円まで</small>`;
   $('count').textContent = cands.length; $('cunit').textContent = $('docku').textContent = unit();
-  $('ctitle').textContent = isShop() ? '今夜の候補' : isNear() ? '周辺の店' : '今日の候補';
-  $('shuffle').textContent = isShop() ? '並びを変える' : isNear() && (nearData() || {list:[]}).list.length > MAPS.max ? '別の店に入れ替える' : isNear() ? '並びを変える' : '候補を入れ替える';
+  $('ctitle').textContent = isShop() ? '今夜の候補' : isNear() ? '周辺の' + nearScene().word : '今日の候補';
+  $('shuffle').textContent = isShop() ? '並びを変える' : isNear() && sceneShops().list.length > limit() ? '別の店に入れ替える' : isNear() ? '並びを変える' : '候補を入れ替える';
   $('candnote').textContent = isShop() ? '×を押した候補は、今日のあいだ盤面から外れます。入力した一覧には残ります。' : isNear() ? '×を押した店は、今日のあいだ盤面から外れます。距離は直線での目安です。' : '×を押したメニューは、今日のあいだ候補から外れます。金額は1人分のおおよその目安で、自炊は材料費です。';
   renderShops(); renderNear();
 
@@ -843,19 +947,26 @@ function render() {
   $('avoidnote').textContent = !state.avoid ? '同じメニューが続くこともあります' : rc.length ? `直近3日の${rc.slice(0, 2).join('、')}${rc.length > 2 ? 'など' + rc.length + '品' : ''}を外しています` : '直近3日に決めたものを候補から外します';
   $('dockn').textContent = cands.length; dock();
   $('empty').hidden = cands.length > 0;
-  $('empty').textContent = isShop() ? '候補の店を入力すると、ここに並びます。' : isNear() ? (near.busy ? '周辺の店を探しています…' : nearData() ? '盤面に入れられる店がありません。' : '駅名か現在地から、近くの店を探せます。') : '候補がなくなりました。除外を元に戻すか、予算を上げてください。';
+  $('empty').textContent = isShop() ? '候補の店を入力すると、ここに並びます。' : isNear() ? (near.busy ? (near.wide ? (near.asked ? '1.5kmまで広げて探しています…' : `『${nearScene().word}』向けの店が少なかったため、少し広げて探しています…`) : '周辺の店を探しています…') : nearData() ? `『${nearScene().word}』向けの店が見つかりませんでした。` : '駅名か現在地から、近くの店を探せます。') : '候補がなくなりました。除外を元に戻すか、予算を上げてください。';
   $('spin').disabled = spinning || !canSpin(); $('shuffle').hidden = cands.length < 2;
   $('spin').hidden = !cands.length;
 
   $('cands').replaceChildren(...cands.map((c, i) => {
     const li = el('li'), dot = el('span', 'dot'), x = el('button', 'x'), nm = el('span', 'nm', c.m.name);
     if (c.m.near) nm.append(el('small', '', `${c.m.near.kind}・約${c.m.near.d}m`));
-    dot.style.background = COLORS[i][0]; if (COLORS[i][0] === '#FFF1D6') dot.style.boxShadow = 'inset 0 0 0 1px #C9B68F';
+    const tint = colorAt(i, cands.length)[0]; dot.style.background = tint; if (tint === '#FFF1D6') dot.style.boxShadow = 'inset 0 0 0 1px #C9B68F';
     x.type = 'button'; x.innerHTML = cross; x.setAttribute('aria-label', c.m.name + 'を今日の候補から外す');
     x.onclick = () => { if (!spinning) { outs().push(c.m.name); update(); ($('cands').querySelectorAll('.x')[i] || $('restore')).focus(); } };
     li.append(dot, nm, ...(c.price ? [el('span', 'pr', yen(c.price) + '円')] : []), x);
     return li;
   }));
+  const extra = cands.length - LABEL_MAX;
+  $('cands').classList.toggle('fold', extra > 0 && !unfolded); $('more').hidden = extra <= 0;
+  $('more').textContent = unfolded ? '一覧をたたむ' : `残り${extra}${unit()}も表示する`;
+  $('sizeBox').hidden = isShop();
+  document.querySelectorAll('#sizes button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.n === state.size); b.textContent = +b.dataset.n ? b.dataset.n + unit() : '最大'; });
+  $('sizeNote').textContent = !isShop() && !near.busy && cands.length && cands.length < (state.size || 0) ? `条件に合うのは${cands.length}${unit()}でした` : '';
+  document.querySelectorAll('#how button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.manual === '1') === state.manual));
   $('restore').hidden = !outs().length;
   $('restore').textContent = `除外した${outs().length}${unit()}を戻す`;
 }
@@ -949,42 +1060,88 @@ function countdown(n) {
   $('spin').classList.toggle('count', n > 0); b.textContent = n || 'SPIN!';
   b.classList.remove('beat'); if (n) { void b.offsetWidth; b.classList.add('beat'); tone(n === 1 ? 660 : 440, .16, .1); }
 }
-function lock(on) { document.body.classList.toggle('live', on); spinning = on; $('filters').inert = on; $('shuffle').disabled = on; $('spin').disabled = on || !canSpin(); $('restore').disabled = on; }
+function lock(on) { document.body.classList.toggle('live', on); spinning = on; $('filters').inert = on; $('shuffle').disabled = on; $('spin').disabled = on || !canSpin(); $('restore').disabled = on; document.querySelectorAll('#how button').forEach(b => b.disabled = on); }
+/* 回転は2段階。手動：cruise（等速で回り続ける）→ STOP → land（減速して着地）。自動：land だけを3秒で行う */
+let ride = null;
 function spin(dir = 1, flicked = false) {
   if (spinning || !canSpin()) return;
-  wakeAudio(); lock(true); dock(); $('wheel').classList.remove('done');
-  const n = cands.length, a = 360 / n, win = Math.floor(Math.random() * n); // どのメニューも同じ確率
-  const land = (win + .14 + Math.random() * .72) * a;                       // 針が指す盤面上の角度
-  const from = rot, gap = ((dir * (-land - from)) % 360 + 360) % 360;
-  const dist = gap + (calm.matches ? 0 : 360 * 7), ms = calm.matches ? 500 : SPIN_MS;
-  const pull = calm.matches || flicked ? 0 : 11, lead = pull ? .075 : 0;    // 回る前の「ため」
+  wakeAudio(); lock(true); $('wheel').classList.remove('done');
   const sb = $('stage').getBoundingClientRect();
   if (sb.top < 0 || sb.bottom > innerHeight) $('stage').scrollIntoView({block:sb.height > innerHeight ? 'end' : 'center', behavior:calm.matches ? 'auto' : 'smooth'});
-  if (!calm.matches) roll(ms / 1000);
-  const t0 = performance.now(); let last = Math.floor(from / a), lastTick = 0, ang = 0, vel = 0, prev = t0;
-  const frame = now => {
-    const t = Math.min(1, Math.max(0, (now - t0) / ms)), u = (t - lead) / (1 - lead);
-    const go = u < 0 ? -pull * Math.sin(t / lead * Math.PI / 2) : -pull + (dist + pull) * (1 - Math.pow(1 - u, 3.4));
-    rot = from + dir * go; setRot(rot);
-    if (!calm.matches && t < 1) countdown(Math.ceil((1 - t) * 3));
-    const k = Math.floor(rot / a);
-    if (k !== last) {
-      last = k; vel = -dir * 5.5;
-      if (now - lastTick > 38) { const slow = Math.min(1, (now - lastTick) / 260); lastTick = now; tone(1250 - 420 * slow, .035 + .03 * slow, .06 + .05 * slow, 'triangle'); }
-    }
-    /* 針はバネで戻る */
-    for (let i = Math.min(4, Math.max(1, Math.round((now - prev) / 8))); i--;) { vel += -ang * .16 - vel * .22; ang += vel; }
-    prev = now; $('needle').style.transform = `rotate(${Math.max(-24, Math.min(24, ang))}deg)`;
-    if (t < 1) return requestAnimationFrame(frame);
-    rot = (from + dir * dist) % 360; setRot(rot); $('needle').style.transform = '';
-    $('rotor').querySelectorAll('.seg')[win].classList.add('win'); $('wheel').classList.add('done');
-    fanfare(); countdown(0); sign(cands[win].m.name, true);
-    $('stage').classList.add('hit');
-    if (navigator.vibrate && state.sound) navigator.vibrate([40, 50, 90]);
-    setTimeout(() => { lock(false); $('stage').classList.remove('hit'); decide(cands[win]); }, calm.matches ? 300 : 750);
-  };
-  requestAnimationFrame(frame);
+  const a = 360 / cands.length, now = performance.now();
+  ride = {dir, a, phase:'', last:Math.floor(rot / a), lastTick:0, ang:0, vel:0, prev:now, t0:now};
+  if (state.manual) cruise(flicked); else land(calm.matches ? 500 : SPIN_MS, 0, calm.matches || flicked ? 0 : 11);
+  dock(); requestAnimationFrame(frame);
 }
+/* 手動：止めるまで一定の速さで回り続ける */
+function cruise(flicked) {
+  const many = cands.length > LABEL_MAX;
+  Object.assign(ride, {phase:'cruise', top:calm.matches ? 50 : many ? 380 : 450, speed:0, hold:flicked || calm.matches ? 0 : 160, from:rot, note:0, noteAt:0, wantStop:false});
+  const focused = document.activeElement === $('spin');
+  $('spin').hidden = true; $('stop').hidden = false; if (focused) $('stop').focus({preventScroll:true});
+}
+function stopSpin() {
+  if (!ride || ride.phase !== 'cruise' || ride.wantStop) return;
+  ride.wantStop = true; wakeAudio();
+  if (ride.speed >= ride.top) brake();                                      // 加速しきる前に押されたら、加速後すぐ減速に入る
+}
+function brake() {
+  const v = ride.speed;
+  $('stop').hidden = true; $('spin').hidden = false;
+  land(0, calm.matches ? 0 : v, 0); dock();
+}
+/* 着地：当たりはどの候補も同じ確率で選び、そこへ自然に止まる動きを作る。
+   speed があるときは、その速さからなめらかにつながる減速カーブ（初速＝ speed、終速＝ 0）を使う */
+function land(ms, speed, pull) {
+  const n = cands.length, {a, dir} = ride, win = Math.floor(Math.random() * n);
+  const at = (win + .14 + Math.random() * .72) * a, from = rot, gap = ((dir * (-at - from)) % 360 + 360) % 360;
+  let dist = gap + (calm.matches ? 0 : 360 * 7), pow = 3.4;
+  if (speed) {
+    const least = speed * .667; dist = gap; while (dist < least) dist += 360;
+    const sec = Math.min(2.8, Math.max(2.2, 2.6 * dist / speed)); ms = sec * 1000; pow = speed * sec / dist;
+  } else if (!ms) ms = 500;
+  Object.assign(ride, {phase:'land', win, from, dist, pow, ms, pull, lead:pull ? .075 : 0, t0:ride.prev});   // 直前のコマを起点にして、つなぎ目の引っかかりをなくす
+  if (!calm.matches) roll(ms / 1000);
+}
+const TUNE = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+function frame(now) {
+  const g = ride; if (!g) return;
+  const dt = Math.min(50, Math.max(0, now - g.prev));
+  let t = 0;
+  if (g.phase === 'cruise') {
+    const age = now - g.t0;
+    if (age < g.hold) rot = g.from - g.dir * 11 * Math.sin(age / g.hold * Math.PI / 2);   // 回る前の「ため」
+    else { g.speed = Math.min(g.top, g.speed + g.top * dt / 260); rot += g.dir * g.speed * dt / 1000; }
+    if (!calm.matches && now - g.noteAt > 168) { g.noteAt = now; tone(TUNE[g.note++ % TUNE.length], .13, .035, 'triangle'); if (g.note % 2) noise(.04, .03, 6000, 'highpass'); }
+  } else {
+    t = Math.min(1, Math.max(0, (now - g.t0) / g.ms));
+    const u = (t - g.lead) / (1 - g.lead);
+    rot = g.from + g.dir * (u < 0 ? -g.pull * Math.sin(t / g.lead * Math.PI / 2) : -g.pull + (g.dist + g.pull) * (1 - Math.pow(1 - u, g.pow)));
+    if (!calm.matches && t < 1) countdown(Math.ceil((1 - t) * 3));
+  }
+  setRot(rot);
+  const k = Math.floor(rot / g.a), rest = g.phase === 'cruise' ? 80 : 38;
+  if (k !== g.last) {
+    g.last = k; g.vel = -g.dir * 5.5;
+    if (now - g.lastTick > rest) { const slow = Math.min(1, (now - g.lastTick) / 260); g.lastTick = now; tone(1250 - 420 * slow, .035 + .03 * slow, .06 + .05 * slow, 'triangle'); }
+  }
+  /* 針はバネで戻る */
+  for (let i = Math.min(4, Math.max(1, Math.round(dt / 8))); i--;) { g.vel += -g.ang * .16 - g.vel * .22; g.ang += g.vel; }
+  g.prev = now; $('needle').style.transform = `rotate(${Math.max(-24, Math.min(24, g.ang))}deg)`;
+  if (g.phase === 'cruise' && g.wantStop && g.speed >= g.top) brake();
+  if (t < 1) return requestAnimationFrame(frame);
+  finish();
+}
+function finish() {
+  const {win, from, dir, dist} = ride; ride = null;
+  rot = (from + dir * dist) % 360; setRot(rot); $('needle').style.transform = '';
+  $('rotor').querySelectorAll('.seg')[win].classList.add('win'); $('wheel').classList.add('done');
+  fanfare(); countdown(0); sign(cands[win].m.name, true); shown = win;
+  $('stage').classList.add('hit');
+  if (navigator.vibrate && state.sound) navigator.vibrate([40, 50, 90]);
+  setTimeout(() => { lock(false); $('stage').classList.remove('hit'); decide(cands[win]); }, calm.matches ? 300 : 750);
+}
+$('stop').onclick = stopSpin;
 
 /* 指・マウスで弾いて回す（縦スワイプはページのスクロールに譲る） */
 let grab = null;
@@ -1012,7 +1169,11 @@ $('wheel').addEventListener('pointercancel', e => letGo(e, false));
 
 /* 盤面が画面外のとき、下に回すボタンを出す（スマホ・タブレット） */
 let wheelSeen = true;
-function dock() { $('dock').classList.toggle('on', !wheelSeen && !spinning && canSpin()); }
+function dock() {
+  const going = !!ride && ride.phase === 'cruise';
+  $('dock').classList.toggle('on', !wheelSeen && (going || (!spinning && canSpin())));
+  $('dockgo').hidden = going; $('dockstop').hidden = !going;
+}
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { wheelSeen = es[es.length - 1].isIntersecting; dock(); }, {threshold:.55}).observe($('wheel'));
 
 /* ---------- 決定カード ---------- */
@@ -1033,7 +1194,7 @@ ART.o = steam + '<ellipse cx="68" cy="92" rx="50" ry="7" fill="#F1E6D2"/><path d
 const mug = '<path d="M34 44h-9q-8 0-8 9v16q0 9 8 9h9" fill="none" stroke="#F1E6D2" stroke-width="6"/><path d="M32 38h36v48q0 6-6 6H38q-6 0-6-6Z" fill="#F5A524"/><path d="M42 52v30M51 52v30M60 52v30" stroke="#FFD978" stroke-width="4" stroke-linecap="round"/><path d="M29 42c-3-9 6-14 11-10 4-9 17-8 19 0 8-4 15 3 12 10-2 6-8 5-10 3-3 6-9 6-11 1-3 5-9 5-11 0-3 4-9 2-10-4Z" fill="#FFF6E5"/>';
 ART.b = `<g transform="rotate(7 50 65) translate(0 4)">${mug}</g><g transform="translate(140 0) scale(-1 1) rotate(7 50 65) translate(0 4)">${mug}</g><path d="M70 20V8M54 23l-7-10M86 23l7-10" stroke="#F7C566" stroke-width="4" stroke-linecap="round"/>`;
 /* 店名から絵を選ぶ（料理名が入っていればその絵、飲み屋なら乾杯、ほかはのれんの店） */
-const shopArt = name => /カフェ|コーヒー|珈琲|喫茶/.test(name) ? ART.o : /居酒屋|酒場|酒|バー(?!ガー)|バル|ビア|ビール|飲み/.test(name) ? ART.b : artFor(name) === ART.c ? ART.t : artFor(name);
+const shopArt = name => /カフェ|コーヒー|珈琲|喫茶|ベーカリー|スイーツ|アイス/.test(name) ? ART.o : /居酒屋|酒場|酒|バー(?!ガー)|バル|ビア|ビール|飲み/.test(name) ? ART.b : artFor(name) === ART.c ? ART.t : artFor(name);
 const artFor = name => ART[(
   [[/サラダ|ポケ丼/, 'h'], [/鍋$|チゲ|しゃぶ|湯|すき焼き|おでん|シチュー|キムチ|麻婆|グリーンカレー|スープ/, 's'],
    [/ナポリタン|カルボナーラ|ペペロン|パスタ|スパゲ/, 'y'], [/丼|チャーハン|ごはん|ビビンバ|茶漬け|重$|おにぎり|カレーライス|カツカレー|スパイスカレー|ガパオ/, 'r'],
@@ -1081,13 +1242,14 @@ const SHOP_LINES = [
   [/ラーメン|麺|うどん|そば/, '心も体もほっと温まる一杯へ！'], [/居酒屋|酒場|飲み/, 'とりあえずの一杯から、今夜がはじまる！']
 ];
 const NEAR_ANY = ['今日はここに決定！迷いなしの名店チョイス！', 'さあ、お腹を空かせて向かおう！', 'ここに決めた。あとは楽しむだけ！', '歩いて行けるごちそう、見つかりました！', '新しいお気に入りに、出会えるかも！'];
+const NEAR_TEA = ['今日はここに決定！迷いなしの名店チョイス！', 'ほっとひと息、ごほうびの時間へ！', '甘い香りが、すぐそこで待ってる！', 'のんびりするなら、今日はここ！'];
 const NEAR_LINES = [
-  [/カフェ|コーヒー|珈琲|喫茶/, 'いい香りに包まれて、ほっとひと息！'], [/スイーツ|アイス/, '甘いごほうびで、ごきげんな時間を！'], [/ラーメン|麺|うどん|そば/, '心も体も満たされる一杯へ！'],
+  [/カフェ|コーヒー|珈琲|喫茶/, 'いい香りに包まれて、ほっとひと息！'], [/ベーカリー/, '焼きたての香りに、足が勝手に向かう！'], [/スイーツ|アイス/, '甘いごほうびで、ごきげんな時間を！'], [/ラーメン|麺|うどん|そば/, '心も体も満たされる一杯へ！'],
   [/寿司|海鮮/, '今日は海の幸で、ぜいたくにいこう！'], [/焼肉|ステーキ/, 'ジューッという音まで、ごちそう！'], [/焼き鳥/, '香ばしい煙に誘われて、まずは1本！'], [/居酒屋|バー|ビア/, 'おつかれさまの一杯が待ってる！'],
   [/カレー|インド/, 'スパイスの香りで、食欲全開！'], [/ハンバーガー|ピザ/, '両手で持って、思いきりかぶりつこう！'], [/中華|韓国|タイ|ベトナム/, 'ひと口で、気分は小旅行！'], [/イタリアン|フレンチ|スペイン/, '今日はちょっと、洋の気分でいこう！']
 ];
 function nearComment(x) {
-  const hit = NEAR_LINES.find(([re]) => re.test(x.kind)), pool = hit && Math.random() < .5 ? [hit[1]] : NEAR_ANY;
+  const hit = NEAR_LINES.find(([re]) => re.test(x.kind)), pool = hit && Math.random() < .5 ? [hit[1]] : state.nearScene === 'K' ? NEAR_TEA : state.nearScene === 'N' ? ['今夜はこれで乾杯しよう！', '今夜はここに決定！迷いなしの名店チョイス！', 'おつかれさまの一杯が待ってる！', 'さあ、お腹を空かせて向かおう！'] : NEAR_ANY;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function shopComment(name) {
@@ -1105,13 +1267,13 @@ function comment(m) {
 const q = encodeURIComponent;
 function decide(c) {
   current = c;
-  const {name} = c.m, shop = !!c.m.shop, spot = c.m.near, sc = sceneOf(sceneId()), head = spot ? '今日の店' : shop ? '今夜の店' : `今日の${sc.word}`;
+  const {name} = c.m, shop = !!c.m.shop, spot = c.m.near, sc = sceneOf(sceneId()), head = spot ? nearScene().head : shop ? '今夜の店' : `今日の${sc.word}`;
   const entry = {name, price:c.price, scene:sc.id, t:Date.now()};
   state.hist = [entry, ...state.hist.filter(h => slot(h) !== slot(entry))].slice(0, 30);
   save(); renderHist();
   const cold = /ざるそば|冷|刺身|海鮮丼|しらす丼/.test(name);                  // 冷たい料理には湯気を出さない
   const art = cold ? artFor(name).replace(/<g class="vapor">.*?<\/g>/, '') : spot ? shopArt(name + ' ' + spot.kind) : shop ? shopArt(name) : artFor(name), line = spot ? nearComment(spot) : shop ? shopComment(name) : comment(c.m);
-  $('rscene').textContent = `${head}は、これだ！`;
+  $('rscene').textContent = `${head}は、${spot ? 'ここだ' : 'これだ'}！`;
   $('rart').innerHTML = `<svg viewBox="0 0 140 104" aria-hidden="true">${art}</svg>`;
   $('rname').setAttribute('aria-label', name); $('rname').replaceChildren(...[...name].map((ch, i) => { const b = el('span', '', ch); b.style.setProperty('--i', i); return b; })); $('rname').classList.toggle('long', [...name].length > 9); $('rpricebox').hidden = !c.price; $('rprice').textContent = c.price ? yen(c.price) : '';
   const area = here ? '' : areaKey(), full = spot ? spot.full : name;         // 駅名があれば「駅名＋料理名」で検索
@@ -1226,6 +1388,18 @@ MOODS.forEach(m => {
   b.onclick = () => { state.moods = state.moods.includes(m.id) ? state.moods.filter(x => x !== m.id) : [...state.moods, m.id]; update(); };
   $('moods').append(b);
 });
+NEAR_SCENES.forEach(x => {
+  const b = el('button', 'scene', x.label); b.type = 'button'; b.dataset.id = x.id; b.append(el('small', '', x.sub));
+  b.onclick = () => { if (spinning || state.nearScene === x.id) return; state.nearScene = x.id; near.msg = near.tip = ''; rerolled = false; update(); if (!near.busy && needLoad()) loadNear(); };
+  $('nearScenes').append(b);
+});
+SIZES.forEach(n => {
+  const b = el('button'); b.type = 'button'; b.dataset.n = n;
+  b.onclick = () => { if (spinning) return; state.size = n; unfolded = false; rerolled = false; update(); }; $('sizes').append(b);
+});
+$('more').onclick = () => { unfolded = !unfolded; render(); };
+$('how').onclick = e => { const b = e.target.closest('button'); if (!b || spinning) return; state.manual = b.dataset.manual === '1'; save(); document.querySelectorAll('#how button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+$('nearCafe').onclick = () => { if (spinning) return; state.nearCafe = !state.nearCafe; update(); };
 $('budget').oninput = e => { state.budget = +e.target.value; update(); };
 $('shuffle').onclick = () => {
   if (isNear()) { const d = nearData(); if (d) d.list.forEach(x => x.rank = Math.random()); return update(); }
@@ -1245,13 +1419,13 @@ $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
 const showSound = () => $('sound').setAttribute('aria-pressed', state.sound);
 $('sound').onclick = () => { state.sound = !state.sound; save(); showSound(); if (master) master.gain.value = state.sound ? 1 : 0; if (state.sound) { wakeAudio(); tone(880, .15, .08); } };
 
-const setMode = m => { if (spinning || state.mode === m) return; if (near.busy) dropNear(); state.mode = m; rerolled = false; shopSay(''); update(); if (isNear() && (here || areaKey()) && !nearData()) loadNear(); };
+const setMode = m => { if (spinning || state.mode === m) return; if (near.busy) dropNear(); state.mode = m; rerolled = false; shopSay(''); update(); if (isNear() && needLoad()) loadNear(); };
 $('tabNear').onclick = () => setMode('near');
 $('tabAuto').onclick = () => setMode('auto'); $('tabShop').onclick = () => setMode('shops');
 document.querySelector('.tabs').onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const ms = ['auto', 'near', 'shops'], i = (ms.indexOf(state.mode) + (e.key === 'ArrowRight' ? 1 : 2)) % 3; setMode(ms[i]); $(['tabAuto', 'tabNear', 'tabShop'][i]).focus(); } };
 $('area').value = state.area;
 $('area').onchange = commitArea; $('areaForm').onsubmit = e => { e.preventDefault(); commitArea(); $('area').blur(); };
-$('locate').onclick = locate; $('nearGo').onclick = loadNear;
+$('locate').onclick = locate; $('nearGo').onclick = () => loadNear(canWide(nearData()));
 $('nearManual').onclick = () => { setMode('shops'); $('shopIn').focus(); };
 $('nearCopy').onclick = () => { const names = cands.map(c => c.m.name).filter(n => [...n].length <= NAME_MAX); setMode('shops'); addShops(names.join('\n')); $('shopIn').focus(); };
 $('shopForm').onsubmit = e => { e.preventDefault(); if (!spinning) { addShops($('shopIn').value); $('shopIn').focus({preventScroll:true}); } };
@@ -1261,6 +1435,8 @@ $('shopTry').onclick = () => addShops(TRY.join('、'));
 $('shopClear').onclick = () => { state.shops = []; state.shopEx = []; shopSay(''); update(); $('shopIn').focus({preventScroll:true}); };
 $('avoid').onclick = () => { state.avoid = !state.avoid; update(); };
 $('dockspin').onclick = () => {
+  if (ride) return stopSpin();
+  if (spinning) return;
   rerolled = false; wakeAudio(); lock(true); dock();
   $('stage').scrollIntoView({block:'center', behavior:calm.matches ? 'auto' : 'smooth'});
   setTimeout(() => { lock(false); spin(); }, calm.matches ? 50 : 420);
